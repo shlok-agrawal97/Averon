@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVRÉON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Orbitron:wght@500;700&family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <button class="header__btn header__menu" id="openMenu" aria-expanded="false" aria-controls="panel">
+    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    Menu
+  </button>
+
+  <a class="logo" href="#" aria-label="AVRÉON home">
+    <svg viewBox="-2 -2 108 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="avMetal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8a8688"/>
+          <stop offset=".35" stop-color="#f4f4f4"/>
+          <stop offset=".7" stop-color="#b9b6b8"/>
+          <stop offset="1" stop-color="#3a3638"/>
+        </linearGradient>
+        <linearGradient id="avEdge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e8e8e8"/>
+          <stop offset=".5" stop-color="#8d9094"/>
+          <stop offset="1" stop-color="#d4d4d4"/>
+        </linearGradient>
+        <filter id="avShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="3" stdDeviation="0.6" flood-color="#000" flood-opacity=".6"/>
+        </filter>
+        <path id="avBlade" d="M2 2 L58 2 C70 4 71 12 62 14 L30 14 C23 15 20 19 14.5 25 Z"/>
+      </defs>
+      <g filter="url(#avShadow)" fill="url(#avMetal)" stroke="url(#avEdge)" stroke-width="1.6" stroke-linejoin="round">
+        <use href="#avBlade"/>
+        <use href="#avBlade" transform="rotate(120 50 29)"/>
+        <use href="#avBlade" transform="rotate(240 50 29)"/>
+      </g>
+    </svg>
+  </a>
+
+  <a class="header__btn header__right" href="#">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+    Find a dealer
+  </a>
+</header>
+
+<!-- HUD: moves with scroll without disturbing the images -->
+<div class="hud" id="hud">
+  <div class="hud__count">
+    <div class="hud__roll hud__roll--num"><ul id="rollNum"></ul></div>
+    <span class="hud__total" id="hudTotal"></span>
+  </div>
+  <div class="hud__roll hud__roll--label"><ul id="rollLabel"></ul></div>
+</div>
+
+<!-- Digital tachometer: right corner -->
+<div class="tach" id="tach" aria-hidden="true">
+  <div class="tach__top">
+    <div class="tach__gear"><small>Gear</small><b id="tachGear">N</b></div>
+    <div class="tach__rpm"><b id="tachRpm">0000</b><small>RPM</small></div>
+  </div>
+  <div class="tach__bar" id="tachBar"></div>
+  <div class="tach__scale"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div>
+</div>
+
+<!-- Scroll hint: shown only at the start, hides on first scroll -->
+<div class="hint" id="hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+
+<!-- Engine sound toggle (default off) -->
+<button class="sound" id="sound" aria-pressed="false" aria-label="Engine sound">
+  <span class="sound__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span id="soundLabel">Sound off</span>
+</button>
+
+<div class="overlay" id="overlay"></div>
+
+<nav class="panel" id="panel" aria-label="Main" aria-hidden="true">
+  <button class="panel__close" id="closeMenu">
+    <svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>
+    Close
+  </button>
+  <ul class="menu">
+    <li><a href="#">Inspiring Greatness</a></li>
+    <li><a href="#history">History</a></li>
+    <li><a href="configurator.html">Personalise</a></li>
+    <li><a href="#showrooms">Showrooms</a></li>
+    <li><a href="#v12" aria-current="page">The V12</a></li>
+  </ul>
+</nav>
+
+<main class="hero" data-stack data-label="Intro">
+  <video class="hero__video" src="images/hero1.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+</main>
+
+<!-- Full-screen image sections: appear as soon as you scroll below the video -->
+<section class="slide" data-stack data-label="Design">
+  <img src="images/frontview.jpg" alt="" loading="lazy">
+</section>
+<section class="slide" data-stack data-label="Detail">
+  <img src="images/slider3.jpg" alt="" loading="lazy">
+</section>
+<section class="slide" data-stack data-label="Engine">
+  <img src="images/engine.jpg" alt="" loading="lazy">
+</section>
+<section class="slide" data-stack data-label="Interior">
+  <img src="images/interior.jpg" alt="" loading="lazy">
+</section>
+
+
+<!-- Aventador history: pinned scroll timeline (content comes from the HISTORY array in the script) -->
+<section class="history" id="history" aria-label="History of the Aventador">
+  <div class="history__pin">
+    <div class="history__year" aria-hidden="true"><ul id="histYears"></ul></div>
+    <div class="history__stage">
+      <div class="history__roll"><ul id="histTitles"></ul></div>
+      <div class="history__col">
+        <div class="history__media" id="histMedia" aria-hidden="true"></div>
+      </div>
+      <div class="history__texts" id="histTexts"></div>
+    </div>
+    <div class="history__rail" id="histRail" aria-hidden="true"><i></i></div>
+    <div class="history__count" aria-hidden="true">
+      <svg viewBox="0 0 14 14"><path d="M0 0h6v6H0zM8 6h6v6H8z"/></svg>
+      <div class="history__num"><ul id="histNum"></ul></div>
+      <span id="histTotal"></span>
+    </div>
+  </div>
+</section>
+
+<!-- V12 engine: pinned 3D scroll section (three.js, model: models/v12_engine.glb) -->
+<section class="v12" id="v12" aria-label="The V12 engine">
+  <div class="v12__pin">
+    <canvas class="v12__canvas" id="v12Canvas" aria-hidden="true"></canvas>
+    <div class="v12__eyebrow" aria-hidden="true"><i></i>V12 &middot; X-ray scan</div>
+    <ol class="v12__nav" id="v12Nav" aria-label="Engine systems"></ol>
+    <div class="v12__pt" id="v12Pt" aria-hidden="true"><i></i></div>
+    <div class="v12__card" id="v12Card"></div>
+    <div class="v12__bar" aria-hidden="true">
+      <div class="v12__seg" id="v12Seg"></div>
+      <div class="v12__cnt"><b id="v12Cnt">01</b><span id="v12Total"></span></div>
+    </div>
+    <div class="v12__load" id="v12Load">Loading engine<i></i></div>
+  </div>
+</section>
+<section class="globe-sec" id="showrooms" aria-label="AVRÉON showrooms">
+  <canvas class="globe-sec__canvas" id="globe" aria-label="Interactive globe showing AVRÉON showrooms. Drag to rotate."></canvas>
+  <div class="globe-sec__head">
+    <div class="globe-sec__eyebrow"><i></i>Showrooms</div>
+    <h2>Find your<br>atelier</h2>
+    <p>Drag the globe, or pick a city. Each blue point is an AVRÉON showroom.</p>
+  </div>
+  <div class="globe-list">
+    <div class="globe-list__top"><b>Locations</b><span id="gCount">00</span></div>
+    <ul id="gList"></ul>
+  </div>
+  <div class="globe-sec__hint">Drag to rotate</div>
+</section>
+
+<footer class="footer">
+  <span class="footer__brand">AVRÉON</span>
+  <nav class="footer__links" aria-label="Footer">
+    <a href="#history">History</a>
+    <a href="configurator.html">Personalise</a>
+    <a href="#showrooms">Showrooms</a>
+    <a href="#">Privacy</a>
+  </nav>
+  <button class="footer__top" type="button" onclick="lenis.scrollTo(0, { duration: 2 })">Back to top ↑</button>
+  <small class="footer__copy">© 2026 AVRÉON. All rights reserved.</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+  // Smooth wheel/touch scrolling
+  const lenis = new Lenis({ duration: 1.2, easing: t => 1 - Math.pow(1 - t, 3) });
+  function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+
+  const body = document.body;
+  const panel = document.getElementById('panel');
+  const openBtn = document.getElementById('openMenu');
+  const closeBtn = document.getElementById('closeMenu');
+  const overlay = document.getElementById('overlay');
+  const heroVideo = document.querySelector('.hero__video');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.pause();
+
+  function setMenu(open) {
+    body.classList.toggle('menu-open', open);
+    open ? lenis.stop() : lenis.start();
+    openBtn.setAttribute('aria-expanded', open);
+    panel.setAttribute('aria-hidden', !open);
+    (open ? closeBtn : openBtn).focus({ preventScroll: true });
+  }
+  openBtn.addEventListener('click', () => setMenu(true));
+  closeBtn.addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && body.classList.contains('menu-open')) setMenu(false);
+  });
+
+  /* ================= HUD ================= */
+  const sections = [...document.querySelectorAll('[data-stack]')];
+  const pad = n => String(n).padStart(2, '0');
+  const hud = document.getElementById('hud');
+  const rollNum = document.getElementById('rollNum');
+  const rollLabel = document.getElementById('rollLabel');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  let vh = window.innerHeight;
+
+  document.getElementById('hudTotal').textContent = '/ ' + pad(sections.length);
+  sections.forEach((s, i) => {
+    rollNum.insertAdjacentHTML('beforeend', `<li>${pad(i + 1)}</li>`);
+    rollLabel.insertAdjacentHTML('beforeend', `<li>${s.dataset.label}</li>`);
+  });
+
+  /* ================= DIGITAL TACHOMETER ================= */
+  const tach = document.getElementById('tach');
+  const tachGear = document.getElementById('tachGear');
+  const tachRpm = document.getElementById('tachRpm');
+  const tachBar = document.getElementById('tachBar');
+
+  const SEGS = 32;                                    // 32 segments = 0.25k rpm each
+  const segs = [];
+  (function buildTach() {
+    for (let i = 0; i < SEGS; i++) {
+      const el = document.createElement('i');
+      el.style.height = (35 + i / (SEGS - 1) * 65) + '%';       // ascending bar heights
+      if ((i + 1) / SEGS * 8 > 6.5) el.className = 'red';       // redline segments
+      tachBar.appendChild(el);
+      segs.push(el);
+    }
+  })();
+  let litCount = 0;
+
+  /* ENGINE SOUND: Camaro-style V8 (synthesised, no audio file). Deep cross-plane V8: low firing pitch + sub, uneven lope at idle, exhaust rasp, pops on shift */
+  let ac = null, soundOn = false, fadeTau = .12;     // fadeTau: fade-out speed (higher = slower)
+  let osc1, osc2, osc3, lfoA, lfoB, filt, master, noiseGain, noiseFilt, prevR = 0;
+  const VOL = 0.07;                                   // overall loudness: raise or lower it here
+
+  function driveCurve(k) {                            // soft clipping => growl
+    const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) c[i] = Math.tanh((i / (n - 1) * 2 - 1) * k);
+    return c;
+  }
+  function initAudio() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+
+    // engine body: firing pitch + V8 sub + upper harmonic
+    osc1 = ac.createOscillator(); osc1.type = 'sawtooth';
+    osc2 = ac.createOscillator(); osc2.type = 'square';
+    osc3 = ac.createOscillator(); osc3.type = 'sawtooth';
+    const g1 = ac.createGain(), g2 = ac.createGain(), g3 = ac.createGain();
+    g1.gain.value = .5; g2.gain.value = .55; g3.gain.value = .16;
+    osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
+
+    // uneven amplitude modulation = cross-plane V8 burble / lope
+    const amp = ac.createGain(); amp.gain.value = .8;
+    g1.connect(amp); g2.connect(amp); g3.connect(amp);
+    lfoA = ac.createOscillator(); lfoA.type = 'sine';
+    lfoB = ac.createOscillator(); lfoB.type = 'sine';
+    const la = ac.createGain(), lb = ac.createGain();
+    la.gain.value = .24; lb.gain.value = .12;
+    lfoA.connect(la); la.connect(amp.gain);
+    lfoB.connect(lb); lb.connect(amp.gain);
+
+    const shaper = ac.createWaveShaper(); shaper.curve = driveCurve(2.6); shaper.oversample = '2x';
+    filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 280; filt.Q.value = 3;
+    amp.connect(shaper); shaper.connect(filt);
+
+    // exhaust rasp + pops: looped noise through a band-pass
+    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const noise = ac.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    noiseFilt = ac.createBiquadFilter(); noiseFilt.type = 'bandpass'; noiseFilt.frequency.value = 500; noiseFilt.Q.value = .8;
+    noiseGain = ac.createGain(); noiseGain.gain.value = 0;
+    noise.connect(noiseFilt); noiseFilt.connect(noiseGain);
+
+    master = ac.createGain(); master.gain.value = 0;
+    const comp = ac.createDynamicsCompressor();
+    filt.connect(master); noiseGain.connect(master); master.connect(comp); comp.connect(ac.destination);
+
+    [osc1, osc2, osc3, lfoA, lfoB, noise].forEach(n => n.start());
+  }
+  function engineUpdate(r) {                          // r = 0..8 (rpm), pitch + tone + volume
+    if (!ac) return;
+    const t = ac.currentTime;
+    const lope = 1 + Math.sin(performance.now() / 110) * .02 * (1 - Math.min(r, 1));   // slight throb at idle
+    const f = (46 + r * 15) * lope;                   // ~46 Hz idle (deep V8) -> ~166 Hz full rev
+    osc1.frequency.setTargetAtTime(f, t, .05);
+    osc2.frequency.setTargetAtTime(f * .5 * 1.006, t, .05);   // slight detune => rumble beating
+    osc3.frequency.setTargetAtTime(f * 2, t, .05);
+    lfoA.frequency.setTargetAtTime(f / 4, t, .05);
+    lfoB.frequency.setTargetAtTime(f * .37, t, .05);          // inharmonic => uneven firing feel
+    filt.frequency.setTargetAtTime(260 + r * 150, t, .08);
+    noiseFilt.frequency.setTargetAtTime(500 + r * 900, t, .08);
+
+    const noiseBase = .03 + r * .04;
+    if (soundOn && r > .6 && r < prevR - .01 && Math.random() < .25) {   // pop/crackle when revs fall
+      noiseGain.gain.setValueAtTime(.45, t);
+      noiseGain.gain.setTargetAtTime(noiseBase, t + .015, .05);
+    } else {
+      noiseGain.gain.setTargetAtTime(noiseBase, t, .1);
+    }
+    master.gain.setTargetAtTime(soundOn ? VOL + r * .04 : 0, t, soundOn ? .12 : fadeTau);
+    prevR = r;
+  }
+
+  let rpm = 0;
+  function tachShift() { rpm = Math.max(0, rpm - 1.8); }              // revs drop on upshift
+  (function tachLoop() {
+    const target = Math.min(7.8, Math.abs(lenis.velocity || 0) * 0.14); // scrolling stopped => target 0
+    rpm += (target - rpm) * (target > rpm ? .12 : .06);               // rises fast, falls slowly
+    if (rpm < 0.01) rpm = 0;
+    engineUpdate(rpm);                                          // settles at exactly 0
+
+    const lit = Math.round(rpm / 8 * SEGS);
+    if (lit !== litCount) {                           // only touch DOM when it changes
+      segs.forEach((s, i) => s.classList.toggle('on', i < lit));
+      litCount = lit;
+    }
+    tachRpm.textContent = String(Math.round(rpm * 100) * 10).padStart(4, '0');
+    tach.classList.toggle('is-red', rpm > 6.5);
+    requestAnimationFrame(tachLoop);
+  })();
+
+  let current = -1;
+  function update() {
+    let active = 0;
+    sections.forEach((s, i) => {
+      // 0 -> 1 while this section slides over the previous one
+      const p = i === 0 ? 1 : clamp(1 - s.getBoundingClientRect().top / vh);
+      if (p >= 0.5) active = i;
+    });
+    if (active !== current) {
+      current = active;
+      hud.style.setProperty('--i', active);
+      tachGear.textContent = active === 0 ? 'N' : String(active);
+      tachShift();
+    }
+  }
+  lenis.on('scroll', update);
+  addEventListener('resize', () => { vh = window.innerHeight; update(); });
+  addEventListener('load', update);
+  update();
+
+  /* ================= HISTORY (Aventador timeline) ================= */
+  const HISTORY = [
+    { year: "2011", title: "The Beginning", accent: "#4da6ff", img: "images/01-aventador-2011-beginning.png",
+      stats: [["700", "PS"], ["2.9s", "0–100 km/h"]],
+      text: "Unveiled at the Geneva Motor Show, the Aventador LP 700-4 replaced the Murciélago. Named after a fighting bull, it introduced a carbon-fibre monocoque, pushrod suspension and a new 6.5-litre V12 with 700 PS, reaching 100 km/h in 2.9 seconds." },
+    { year: "2012", title: "Roadster", accent: "#35d0c3", img: "images/02-aventador-2012-roadster.jpg",
+      stats: [["700", "PS"], ["2-pc", "Carbon roof"]],
+      text: "The Aventador Roadster added a removable two-piece carbon roof and put the V12 soundtrack in the open air. The same year, the one-off Aventador J removed the roof and windscreen altogether to show how pure the car could become." },
+    { year: "2015", title: "SuperVeloce", accent: "#ffc400", img: "images/03-aventador-2015-superveloce.jpg",
+      stats: [["750", "PS"], ["2.8s", "0–100 km/h"]],
+      text: "The Aventador LP 750-4 SuperVeloce came lighter, with more downforce and 750 PS. It cut the 0–100 km/h time to 2.8 seconds and pushed the V12 closer to the track than any Aventador before it." },
+    { year: "2016", title: "Aventador S", accent: "#9b8cff", img: "images/04-aventador-2016-s.jpg",
+      stats: [["740", "PS"], ["4WS", "Four-wheel steering"]],
+      text: "The Aventador S added four-wheel steering, revised suspension and 740 PS. A new Ego driving mode let the driver set steering, suspension and drivetrain separately, making the car easier to live with every day." },
+    { year: "2018", title: "SVJ", accent: "#ff5a1f", img: "images/05-aventador-2018-svj.png",
+      stats: [["770", "PS"], ["Ring", "Lap record"]],
+      text: "The SVJ arrived with 770 PS and set a production-car lap record at the Nürburgring Nordschleife. It was the most extreme Aventador yet, built in a limited run." },
+    { year: "2021–2022", title: "Ultimae", accent: "#e6c068", img: "images/06-aventador-2021-ultimae.png",
+      stats: [["780", "PS"], ["11k+", "Cars built"]],
+      text: "The Ultimae closed the story with 780 PS, the most powerful Aventador ever. Production ended in 2022 after more than eleven thousand cars." }
+  ];
+  const hist = document.getElementById('history');
+  const hTitles = document.getElementById('histTitles');
+  const hYears = document.getElementById('histYears');
+  const hMedia = document.getElementById('histMedia');
+  const hTexts = document.getElementById('histTexts');
+  const hNum = document.getElementById('histNum');
+  const hRail = document.getElementById('histRail');
+  const yearOf = c => c.year.split('–')[0];
+  hist.style.setProperty('--n', HISTORY.length);
+  document.getElementById('histTotal').textContent = '/' + HISTORY.length;
+  HISTORY.forEach((c, i) => {
+    hTitles.insertAdjacentHTML('beforeend', `<li>${c.title}</li>`);
+    hYears.insertAdjacentHTML('beforeend', `<li>${yearOf(c)}</li>`);
+    hMedia.insertAdjacentHTML('beforeend', `<img src="${c.img}" alt="" style="z-index:${i + 1}">`);
+    hTexts.insertAdjacentHTML('beforeend',
+      `<p><b>${c.year}</b>${c.text}<span class="stats">${c.stats.map(s => `<em><strong>${s[0]}</strong>${s[1]}</em>`).join('')}</span></p>`);
+    hNum.insertAdjacentHTML('beforeend', `<li>${i + 1}</li>`);
+    hRail.insertAdjacentHTML('beforeend', `<span>${yearOf(c)}</span>`);
+  });
+  const hImgs = [...hMedia.children];
+  const hSpans = [...hRail.querySelectorAll('span')];
+
+  /* on chapter change: title/year roll, image curtain-wipe, accent colour, text, rail */
+  let hIdx = -1, inHistory = false;
+  let hTarget = 0, hCur = 0;                         // scroll position (0..N) and its smooth follower
+  function setChapter(idx) {
+    if (idx === hIdx) return;
+    hIdx = idx;
+    hist.style.setProperty('--i', idx);
+    hist.style.setProperty('--r', HISTORY.length > 1 ? idx / (HISTORY.length - 1) : 0);
+    hist.style.setProperty('--accent', HISTORY[idx].accent);
+    hImgs.forEach((el, k) => el.classList.toggle('is-in', k <= idx));   // later images wipe away
+    hSpans.forEach((el, k) => el.classList.toggle('on', k <= idx));
+    [...hTexts.children].forEach((el, k) => { el.classList.toggle('is-active', k === idx); el.setAttribute('aria-hidden', k !== idx); });
+  }
+  function updateHistory() {
+    const r = hist.getBoundingClientRect();
+    const inH = r.top < vh * .5;                      // history has covered the slides => hide HUD and tachometer
+    if (inH !== inHistory) {
+      inHistory = inH; body.classList.toggle('in-history', inH);
+      if (inH && soundOn) setSound(false, true);      // slides finished => fade the sound out
+    }
+    hTarget = clamp(-r.top / Math.max(1, r.height - vh)) * HISTORY.length;   // 0 .. N
+  }
+  /* every frame hCur eases toward the scroll position => smooth chapter changes */
+  (function historyLoop() {
+    const d = hTarget - hCur;
+    if (Math.abs(d) > .0005) {
+      hCur += d * .12;                                // ease: smaller = smoother (slight lag), larger = faster
+      const idx = clamp(Math.floor(hCur), 0, HISTORY.length - 1);
+      setChapter(idx);
+    }
+    requestAnimationFrame(historyLoop);
+  })();
+  lenis.on('scroll', updateHistory);
+  addEventListener('resize', updateHistory);
+  addEventListener('load', updateHistory);
+  updateHistory();
+  hCur = hTarget;                                     // on page load, jump straight to the correct chapter
+  setChapter(clamp(Math.floor(hCur), 0, HISTORY.length - 1));
+
+  /* ================= UX: sound toggle, scroll hint, keyboard ================= */
+  const soundBtn = document.getElementById('sound');
+  const soundLabel = document.getElementById('soundLabel');
+  function setSound(on, slow) {                      // slow = true => gentle fade-out (about 2 sec)
+    if (on && !ac) initAudio();                      // the browser requires a user click
+    soundOn = on;
+    fadeTau = slow ? .6 : .12;
+    if (on && ac.state === 'suspended') ac.resume();
+    soundBtn.setAttribute('aria-pressed', on);
+    soundBtn.classList.toggle('is-on', on);
+    soundLabel.textContent = on ? 'Sound on' : 'Sound off';
+  }
+  soundBtn.addEventListener('click', () => setSound(!soundOn, false));
+  document.addEventListener('visibilitychange', () => {   // mute when the tab is left
+    if (!ac) return;
+    document.hidden ? ac.suspend() : (soundOn && ac.resume());
+  });
+
+  const hint = document.getElementById('hint');
+  const updateHint = () => hint.classList.toggle('is-hidden', window.scrollY > 40);
+  lenis.on('scroll', updateHint); updateHint();
+
+  addEventListener('keydown', e => {                 // slide-by-slide keyboard navigation
+    if (body.classList.contains('menu-open')) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+    let to = null;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) to = current + 1;
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) to = current - 1;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = sections.length - 1;
+    if (to === null || to > sections.length - 1 || inHistory) return;   // normal scrolling inside history
+    e.preventDefault();
+    lenis.scrollTo(clamp(to, 0, sections.length - 1) * vh, { duration: 1.4 });
+  });
+</script>
+
+<script src="models/v12_engine.glb.js"></script>
+<script>
+  // If 3D fails to load (internet/CDN down or file missing), show the reason instead of hanging
+  setTimeout(function () {
+    if (window.__v12 && window.__v12.ready) return;
+    var el = document.getElementById('v12Load'); if (!el || el.classList.contains('is-done')) return;
+    el.textContent = !window.V12_GLB ? 'models/v12_engine.glb.js not found' : 'Could not load 3D (check internet / CDN)';
+  }, 12000);
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  /* V12 ENGINE (3D, scroll-driven). Each chapter is one system: the camera moves there, other parts dim, and that system gets an accent glow */
+  const CHAPTERS = [
+    { title: "The Heart", tag: "Overview", accent: "#ff4a3d", groups: [], pt: null,
+      cam: { p: [7.0, 7.0, 8.3], t: [0, 2.7, 0.2] },
+      stats: [["12", "Cylinders"], ["6.5L", "Displacement"]],
+      text: "Twelve cylinders in two banks, one crankshaft, one unmistakable sound. This is the engine every Aventador was built around. Scroll and an X-ray scan reveals it system by system." },
+    { title: "Intake", tag: "Air", accent: "#ff4a3d", pt: ["Throttle body housing", "Twin throttle bodies"],
+      groups: ["V12 intake plenum", "Intake runner", "Plenum", "Intake plenum rib", "Intake valley", "Throttle", "Butterfly", "Fuel rail", "Fuel injector", "Braided injector", "Sensor"],
+      cam: { p: [4.5, 8.0, 12.5], t: [0, 3.9, 0.5] },
+      stats: [["12", "Runners"], ["2", "Throttle bodies"]],
+      text: "Air enters through a pair of throttle bodies and is split by the plenum into twelve individual runners, one for every cylinder, with the fuel rails and injectors alongside." },
+    { title: "Heads", tag: "Combustion", accent: "#ff4a3d", pt: ["Black cam cover", "Cam covers + coil packs"],
+      groups: ["Sculpted cylinder head", "Black cam cover", "Cam cover", "Head bolt", "Black coil pack", "Coil connector", "Ignition plug", "V12 cylinder barrel"],
+      cam: { p: [3.5, 7.6, 14.5], t: [0, 3.5, 0.3] },
+      stats: [["24", "Head bolts"], ["12", "Coil packs"]],
+      text: "Cast aluminium heads sit on both banks under black cam covers. Each cylinder has its own coil pack, fired in sequence at up to eight thousand revolutions a minute." },
+    { title: "Exhaust", tag: "Release", accent: "#ff4a3d", pt: ["Exhaust collector.001", "Stainless collector"],
+      groups: ["Stainless exhaust primary", "Exhaust collector", "Exhaust outlet", "Exhaust lip", "Header heat-wrap"],
+      cam: { p: [3.0, 7.0, 14.5], t: [0, 3.3, 0.3] },
+      stats: [["12", "Primaries"], ["2", "Collectors"]],
+      text: "Twelve stainless primary pipes merge into two collectors. Their length and shape tune the pulses, and they decide how the V12 sounds when it screams." },
+    { title: "Block", tag: "Foundation", accent: "#ff4a3d", pt: ["Accessory pulley.001", "Serpentine drive"],
+      groups: ["Deep cast crankcase", "Crankcase", "Oil sump", "Sump", "Case fastener", "Serpentine", "Belt", "Accessory pulley", "Pulley", "Alternator", "Oil filter", "Oil filler", "Hose clamp", "Coolant", "Hub bolt", "Filler cap"],
+      cam: { p: [5.5, 6.5, 14.0], t: [0, 3.1, 0.6] },
+      stats: [["6", "Drive pulleys"], ["1", "Serpentine belt"]],
+      text: "Everything hangs from a deep-cast crankcase and oil sump. One serpentine belt drives the alternator and accessories from the front of the crankshaft." }
+  ];
+  const EXPLODE = false;            // true => exploded view, false => X-ray scan
+  const CAM_A = [                   // assembled engine: camera for each chapter
+    { p: [7.0, 7.0, 8.3],  t: [0, 2.7, 0.2] },
+    { p: [4.6, 8.6, 8.0],  t: [0, 3.5, 0.2] },
+    { p: [-7.6, 7.4, 7.4], t: [0, 3.0, 0.2] },
+    { p: [9.6, 5.2, 6.4],  t: [0, 2.5, 0.2] },
+    { p: [-4.6, 3.4, 10.4], t: [0, 2.4, 0.2] }
+  ];
+  CHAPTERS.forEach((c, i) => { c.camX = c.cam; if (!EXPLODE) c.cam = CAM_A[i]; });
+  const N = CHAPTERS.length;
+  /* engine colours: matte black, gunmetal, steel and one red accent (c = colour, m = metalness, r = roughness) */
+  const PALETTE = {
+    'Champagne gold':          { c: '#c1121f', m: .55, r: .32 },   // anodised red accents
+    'Cast aluminium':          { c: '#8d9399', m: .85, r: .42 },   // satin silver
+    'Graphite magnesium':      { c: '#1c1f25', m: .85, r: .38 },   // gunmetal
+    'Satin black composite':   { c: '#0c0d10', m: .35, r: .55 },   // matte black
+    'Brushed stainless steel': { c: '#c9ccd0', m: 1,   r: .28 },
+    'Belt and hose rubber':    { c: '#08090b', m: 0,   r: .85 }
+  };
+  const sec = document.getElementById('v12');
+  const canvas = document.getElementById('v12Canvas');
+  const loadEl = document.getElementById('v12Load');
+  const vNav = document.getElementById('v12Nav');
+  const vCard = document.getElementById('v12Card');
+  const vSeg = document.getElementById('v12Seg');
+  const vCnt = document.getElementById('v12Cnt');
+  const vPt = document.getElementById('v12Pt');
+  sec.style.setProperty('--n', N);
+  document.getElementById('v12Total').textContent = '/ ' + pad(N);
+  CHAPTERS.forEach((c, i) => {
+    vNav.insertAdjacentHTML('beforeend', `<li><button type="button" data-i="${i}"><small>${pad(i + 1)}</small>${c.title}</button></li>`);
+    vCard.insertAdjacentHTML('beforeend',
+      `<article><small>${c.tag}</small><h3>${c.title}</h3><p>${c.text}</p>${c.pt ? `<div class="v12__focus"><b></b><span>Focus</span>${c.pt[1]}</div>` : ''}<div class="v12__stats">${c.stats.map(s => `<div><strong>${s[0]}</strong><span>${s[1]}</span></div>`).join('')}</div></article>`);
+    vSeg.insertAdjacentHTML('beforeend', '<i></i>');
+  });
+  const vBtns = [...vNav.querySelectorAll('button')];
+  const vArt = [...vCard.children];
+  const vSegs = [...vSeg.children];
+  vNav.addEventListener('click', e => {                 // jump to a chapter from the list
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.i;
+    lenis.scrollTo(sec.offsetTop + (i + .5) * (sec.offsetHeight - innerHeight) / N, { duration: 1.6 });
+  });
+
+  let vTarget = 0, vCur = 0, vIdx = -1, visible = false;
+  function vSetChapter(idx) {
+    if (idx === vIdx) return;
+    vIdx = idx;
+    sec.style.setProperty('--i', idx);
+    sec.style.setProperty('--r', N > 1 ? idx / (N - 1) : 0);
+    sec.style.setProperty('--accent', CHAPTERS[idx].accent);
+    vBtns.forEach((el, k) => { el.classList.toggle('on', k === idx); el.classList.toggle('done', k < idx); });
+    vSegs.forEach((el, k) => el.classList.toggle('on', k <= idx));
+    vArt.forEach((el, k) => { el.classList.toggle('is-active', k === idx); el.setAttribute('aria-hidden', k !== idx); });
+    vCnt.textContent = pad(idx + 1);
+    sec.classList.toggle('is-open', idx > 0);
+    applyHighlight(idx);
+  }
+  function vUpdate() {
+    const r = sec.getBoundingClientRect();
+    visible = r.bottom > 0 && r.top < innerHeight;
+    vTarget = clamp(-r.top / Math.max(1, r.height - innerHeight)) * N;
+  }
+  lenis.on('scroll', vUpdate);
+  addEventListener('resize', vUpdate);
+  vUpdate(); vCur = vTarget;
+
+  /* ---------- three.js ---------- */
+  let renderer, scene, camera, engine, pointer = { x: 0, y: 0 }, ready = false;
+  const parts = [];                         // { mats:[...], group: index | -1 }
+  const camPos = new THREE.Vector3(...CHAPTERS[0].cam.p), camTar = new THREE.Vector3(...CHAPTERS[0].cam.t);
+  const wantPos = new THREE.Vector3(), wantTar = new THREE.Vector3();
+  const accentCol = new THREE.Color(CHAPTERS[0].accent), accentWant = new THREE.Color(CHAPTERS[0].accent);
+  let rim, distK = 1, ptX = 0, ptY = 0, xrayMat, scanGroup, scanY = 5.4;
+  const pulleys = [], markers = [];            // rotating pulleys (belt drive)
+  let spinK = .35;
+  const sPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 5.4);   // solid: BELOW the scan line
+  const xPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -5.4);   // x-ray: ABOVE the scan line
+
+  function groupOf(name) {
+    const n = name.replace(/\.\d+$/, '');
+    for (let c = 1; c < N; c++) if (CHAPTERS[c].groups.some(g => n.startsWith(g))) return c;
+    return -1;
+  }
+  /* exploded view: opening path for each part (three.js axes: x = left/right banks, y = up, z = engine front) */
+  const has = (n, list) => list.some(p => n.startsWith(p));
+  function offsetFor(raw, cx) {
+    const n = raw.replace(/\.\d+$/, ''), sx = Math.abs(cx) < .35 ? 0 : Math.sign(cx);
+    switch (groupOf(raw)) {
+      case 1:
+        if (has(n, ['Throttle', 'Butterfly'])) return [0, 1.1, 1.9];
+        if (has(n, ['V12 intake plenum', 'Plenum', 'Intake plenum rib'])) return [0, 2.4, 0];
+        if (has(n, ['Fuel rail', 'Fuel injector', 'Braided', 'Sensor'])) return [0, 1.2, 0];
+        return [0, 1.6, 0];                                           // runners, valley
+      case 2:
+        if (has(n, ['Black coil pack', 'Coil connector', 'Ignition plug'])) return [sx * 1.3, 1.9, 0];
+        if (has(n, ['Black cam cover', 'Cam cover'])) return [sx * 1.5, 1.4, 0];
+        return [sx * 1.3, .6, 0];                                     // heads, barrels, head bolts
+      case 3:
+        if (has(n, ['Exhaust collector', 'Exhaust outlet', 'Exhaust lip'])) return [sx * 2.7, -.3, 0];
+        return [sx * 2.1, -.3, 0];                                    // primaries, heat-wrap
+      case 4:
+        if (has(n, ['Accessory pulley', 'Pulley', 'Serpentine', 'Belt', 'Alternator', 'Hub bolt'])) return [0, 0, 2.3];
+        if (has(n, ['Oil sump', 'Sump', 'Oil filter'])) return [0, -1.4, 0];
+        return null;                                                  // crankcase etc. stay in place
+    }
+    return null;
+  }
+  const sstep = x => x * x * (3 - 2 * x);
+  let hl = { v: [] };                       // per mesh: current dim (0..1), glow (0..1)
+  function applyHighlight(idx) {
+    accentWant.set(CHAPTERS[idx].accent); hl.idx = idx;
+    parts.forEach(p => {                                        // focused system is solid; the rest are ghosted (X-ray)
+      const focus = !EXPLODE && idx > 0 && p.g === idx;
+      p.m.clippingPlanes = (EXPLODE || focus) ? null : [sPlane];
+      p.x.visible = !EXPLODE && !focus;
+      p.m.needsUpdate = true;
+    });
+  }
+
+  function init() {
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) { sec.classList.add('no-gl'); loadEl.remove(); return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.localClippingEnabled = true;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.9;
+    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(5, 9, 6); scene.add(key);
+    rim = new THREE.DirectionalLight(0xdbe6ff, 2.0); rim.position.set(-6, 4, -7); scene.add(rim);
+    resize();
+
+    // X-ray: solid or ghost on either side of the scan plane
+    xrayMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color('#9fbcff') }, uAlpha: { value: 1 } },
+      vertexShader: `#include <common>
+        #include <clipping_planes_pars_vertex>
+        varying vec3 vN; varying vec3 vV;
+        void main() {
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <clipping_planes_vertex>
+        }`,
+      fragmentShader: `#include <clipping_planes_pars_fragment>
+        uniform vec3 uColor; uniform float uAlpha; varying vec3 vN; varying vec3 vV;
+        void main() {
+          #include <clipping_planes_fragment>
+          float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4);
+          gl_FragColor = vec4(uColor, (f * .95 + .04) * uAlpha);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, clipping: true, clippingPlanes: [xPlane]
+    });
+    scanGroup = new THREE.Group();
+    const pg = new THREE.PlaneGeometry(8.2, 8.2); pg.rotateX(-Math.PI / 2);
+    scanGroup.add(new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: '#ff4a3d', transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })));
+    scanGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), new THREE.LineBasicMaterial({ color: '#ff4a3d' })));
+    scanGroup.position.z = .2; scanGroup.visible = false;
+    scene.add(scanGroup);
+
+    new GLTFLoader().load(window.V12_GLB || 'models/v12_engine.glb', gltf => {   // if .glb.js is missing, try the .glb directly
+      engine = gltf.scene;
+      engine.updateMatrixWorld(true);
+      const bb = new THREE.Box3(), cc = new THREE.Vector3();
+      const meshes = []; engine.traverse(o => { if (o.isMesh) meshes.push(o); });
+      meshes.forEach(o => {
+        const g = groupOf(o.userData.name || o.name);
+        o.material = o.material.clone();
+        o.material.clippingPlanes = [sPlane];
+        const xm = new THREE.Mesh(o.geometry, xrayMat); xm.renderOrder = 2; o.add(xm);
+        const pal = PALETTE[o.material.name];                   // professional palette
+        if (pal) { o.material.color.set(pal.c); o.material.metalness = pal.m; o.material.roughness = pal.r; }
+        o.material.userData.base = o.material.color.clone();
+        const nm = o.userData.name || o.name;
+        bb.setFromObject(o).getCenter(cc);
+        const off = offsetFor(nm, cc.x);
+        parts.push({ m: o.material, x: xm, g, dim: 0, glow: 0, o, home: o.position.clone(), off: off ? new THREE.Vector3(...off) : null, d: Math.random() * .4 });
+      });
+      scene.add(engine);
+      CHAPTERS.forEach(c => {                        // callout anchor: centre of that part
+        if (!c.pt) return;
+        let hit = null; engine.traverse(o => { if (!hit && o.isMesh && (o.userData.name || o.name) === c.pt[0]) hit = o; });
+        c.hit = hit;
+      });
+      if (!EXPLODE) buildPulleys();
+      ready = true;
+      loadEl.classList.add('is-done');
+      applyHighlight(Math.max(0, vIdx));
+    }, undefined, err => { console.error('V12 load error', err); loadEl.textContent = 'Engine file not found: put models/v12_engine.glb.js next to index.html'; });
+  }
+  /* Block chapter: 6 pulleys spin on their centres (large slow, small fast = belt drive) */
+  function buildPulleys() {
+    const bb = new THREE.Box3(), cv = new THREE.Vector3(), sz = new THREE.Vector3();
+    const idxOf = nm => +((nm.match(/\.(\d+)$/) || [0, 0])[1]);
+    const C = {}, R = {};
+    parts.forEach(p => {
+      const nm = p.o.userData.name || p.o.name;
+      if (!/^Accessory pulley/.test(nm)) return;
+      bb.setFromObject(p.o); bb.getCenter(cv); bb.getSize(sz);
+      C[idxOf(nm)] = cv.clone(); R[idxOf(nm)] = sz.x / 2;
+    });
+    const BELT_SPEED = 1.25;                                  // units/sec: change the speed here
+    Object.keys(C).forEach(k => {
+      const piv = new THREE.Group(); piv.position.copy(C[k]); engine.add(piv);
+      const mk = new THREE.Mesh(new THREE.BoxGeometry(.05, R[k] * .34, .012), new THREE.MeshBasicMaterial({ color: '#ff4a3d' }));
+      mk.position.set(0, R[k] * .68, .17); mk.visible = false; piv.add(mk); markers.push(mk);   // small timing mark so rotation is visible
+      pulleys[k] = { piv, w: BELT_SPEED / R[k] };
+    });
+    parts.forEach(p => {
+      const nm = p.o.userData.name || p.o.name;
+      let k = null;
+      if (/^(Accessory pulley|Pulley hub|Pulley machined rim|Hub bolt)/.test(nm)) k = idxOf(nm);
+      else if (/^Pulley spoke rivet/.test(nm)) {                // rivet: nearest pulley on the correct layer
+        bb.setFromObject(p.o); bb.getCenter(cv);
+        let best = 1e9;
+        Object.keys(C).forEach(j => {
+          if (Math.abs((cv.z - C[j].z) - .13) > .05) return;
+          const d = Math.hypot(cv.x - C[j].x, cv.y - C[j].y);
+          if (d < best) { best = d; k = +j; }
+        });
+      }
+      if (k !== null && pulleys[k]) pulleys[k].piv.attach(p.o);
+    });
+  }
+  function resize() {
+    if (!renderer) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 0.9 ? 44 : 32;
+    camera.clearViewOffset();
+    distK = w / h < 0.9 ? 2.1 : 1.3;                                             // mobile: smaller engine, above the text
+    if (w / h > 1.1) camera.setViewOffset(w, h, w * 0.06, h * 0.01, w, h);   // engine sits between the nav and the card
+    else if (w / h < 0.9) camera.setViewOffset(w, h, 0, h * 0.14, w, h);
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+  addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth - .5; pointer.y = e.clientY / innerHeight - .5; });
+
+  const tmp = new THREE.Color(), bbTmp = new THREE.Box3(), anchorV = new THREE.Vector3();
+  let t0 = performance.now(), tPrev = t0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - tPrev) / 1000); tPrev = now;
+    const ease = rate => 1 - Math.exp(-dt * rate);      // frame-rate independent smoothing
+    const d = vTarget - vCur;
+    if (Math.abs(d) > .0005) vCur += d * ease(8);
+    vSetChapter(clamp(Math.floor(vCur), 0, N - 1));
+    if (!ready || !visible) return;
+
+    const idx = Math.max(0, vIdx), c = CHAPTERS[idx];
+    const t = (now - t0) / 1000;
+    // camera: eases to the chapter pose, plus a slight orbit and mouse parallax
+    wantPos.set(...c.cam.p); wantTar.set(...c.cam.t);
+    camPos.lerp(wantPos, ease(2.8)); camTar.lerp(wantTar, ease(2.8));
+    const off = camPos.clone().sub(camTar).multiplyScalar(distK);
+    const ang = Math.sin(t * .28) * .16 + pointer.x * -.35 + (vCur - Math.floor(vCur)) * .22;
+    const cs = Math.cos(ang), sn = Math.sin(ang);
+    camera.position.set(camTar.x + off.x * cs + off.z * sn, camTar.y + off.y + pointer.y * -.9, camTar.z - off.x * sn + off.z * cs);
+    camera.lookAt(camTar);
+
+    accentCol.lerp(accentWant, ease(4));
+    parts.forEach(p => {
+      if (EXPLODE && p.off) {                                   // a system opens in its chapter, then stays open
+        const a = sstep(clamp((vCur - (p.g - .75)) / .85));
+        const e = clamp(a * (1 + p.d) - p.d);                   // parts are slightly staggered => natural look
+        p.o.position.copy(p.home).addScaledVector(p.off, sstep(e));
+      }
+      const on = idx === 0 || p.g === idx;                     // chapter 0: everything is lit
+      p.dim += ((on ? 0 : 1) - p.dim) * ease(5);
+      p.glow += ((idx !== 0 && p.g === idx ? 1 : 0) - p.glow) * ease(5);
+      tmp.copy(p.m.userData.base).multiplyScalar(1 - p.dim * .6);
+      p.m.color.copy(tmp);
+      p.m.envMapIntensity = 1 - p.dim * .45;
+    });
+    if (pulleys.length) {                                       // pulleys keep spinning, faster in the Block chapter and faster still while scrolling
+      spinK += ((idx === 4 ? 1 : .35) - spinK) * ease(3);
+      const boost = 1 + Math.min(3, Math.abs(lenis.velocity || 0) * .05);
+      pulleys.forEach(pl => { if (pl) pl.piv.rotation.z -= pl.w * dt * spinK * boost; });
+      markers.forEach(m => { m.visible = idx === 4; });
+    }
+    if (!EXPLODE) {                                             // scan line: top to bottom in the Heart chapter
+      const sy = idx === 0 ? 5.4 - 5.0 * sstep(clamp(vCur / .92)) : .4;
+      scanY += (sy - scanY) * ease(10);
+      sPlane.constant = scanY; xPlane.constant = -scanY;
+      scanGroup.position.y = scanY;
+      scanGroup.visible = idx === 0 && vCur > .02 && vCur < .94;
+    }
+    renderer.render(scene, camera);
+
+    // callout: project the anchor to the screen and place the point and label there
+    const settled = camPos.distanceTo(wantPos) < .25;
+    if (c.hit && settled) {
+      bbTmp.setFromObject(c.hit).getCenter(anchorV);
+      const v = anchorV.project(camera);
+      const tx = (v.x * .5 + .5) * canvas.clientWidth, ty = (-v.y * .5 + .5) * canvas.clientHeight;
+      if (!vPt.classList.contains('is-on')) { ptX = tx; ptY = ty; }
+      ptX += (tx - ptX) * ease(12); ptY += (ty - ptY) * ease(12);
+      vPt.style.transform = `translate(${ptX}px, ${ptY}px)`;
+      const cl = vCard.getBoundingClientRect().left - canvas.getBoundingClientRect().left;   // line runs toward the card
+      vPt.style.setProperty('--lw', (innerWidth > 800 ? Math.max(0, cl - 14 - ptX) : 0) + 'px');
+      vPt.classList.add('is-on');
+    } else vPt.classList.remove('is-on');
+  }
+
+  init();
+  requestAnimationFrame(frame);
+  vSetChapter(clamp(Math.floor(vCur), 0, N - 1));
+  window.__v12 = { get ready() { return ready; }, parts, CHAPTERS, vPt };
+</script>
+<script>
+(() => {
+
+/* Dot-matrix wireframe globe: pure vanilla JS + canvas (no library) */
+
+/* ADD YOUR SHOWROOMS HERE: { name, city, country, lat, lon } (this is only a sample list) */
+const SHOWROOMS = [
+  { name: "AVRÉON Mumbai",        city: "Mumbai",        country: "India",        lat: 19.08,  lon: 72.88 },
+  { name: "AVRÉON Delhi",         city: "New Delhi",     country: "India",        lat: 28.61,  lon: 77.21 },
+  { name: "AVRÉON Dubai",         city: "Dubai",         country: "UAE",          lat: 25.20,  lon: 55.27 },
+  { name: "AVRÉON London",        city: "London",        country: "United Kingdom", lat: 51.51, lon: -0.13 },
+  { name: "AVRÉON Munich",        city: "Munich",        country: "Germany",      lat: 48.14,  lon: 11.58 },
+  { name: "AVRÉON Milan",         city: "Milan",         country: "Italy",        lat: 45.46,  lon: 9.19 },
+  { name: "AVRÉON New York",      city: "New York",      country: "USA",          lat: 40.71,  lon: -74.01 },
+  { name: "AVRÉON Los Angeles",   city: "Los Angeles",   country: "USA",          lat: 34.05,  lon: -118.24 },
+  { name: "AVRÉON São Paulo",     city: "São Paulo",     country: "Brazil",       lat: -23.55, lon: -46.63 },
+  { name: "AVRÉON Johannesburg",  city: "Johannesburg",  country: "South Africa", lat: -26.20, lon: 28.05 },
+  { name: "AVRÉON Singapore",     city: "Singapore",     country: "Singapore",    lat: 1.35,   lon: 103.82 },
+  { name: "AVRÉON Tokyo",         city: "Tokyo",         country: "Japan",        lat: 35.68,  lon: 139.69 },
+  { name: "AVRÉON Sydney",        city: "Sydney",        country: "Australia",    lat: -33.87, lon: 151.21 }
+];
+
+const CFG = {
+  blue: '77,166,255',        // showroom dot colour (r,g,b)
+  dotStep: 2.4,              // smaller = more dots (denser)
+  autoSpeed: 0.12,           // auto-rotate speed (deg/frame @60fps)
+  tilt: 18                   // initial tilt (degrees)
+};
+
+/* land map: 360x180 (1 degree) bitmap, base64. 1 = land */
+const LAND_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADf//8AAf///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////D//////n/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gf/x////////wAAAAAbgAAB4AAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAf//8A///////+AAAAB/ngAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAcH3Hv/5////////8AAAAA/gAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAcIAAQP/AH///////+AAAAAPCAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAADwDAc+f+AP///////4AAAAAAAAAAAAAB4AAAAB/8AAAAAAAAAAAAAAAAAAAAAH9wc374AAAf/////8AAAAAAAAAAAAH4AAAA////AAAB/gAAAAAAAAAAAAAAAAwAAA+QAAAH/////8AAAAAAAAAAAAOAAAAP///wAAAAAAAAAAAAAAAAAAAAP8AYe+c3AAAD/////4AAAAAAAAAAAA4AAAH////++HgAOAAAAAAAAAAAAAAAfv+4+w/4gAAB/////wAAAAAAAAAAADwAHgH///////4AfwAAAAAgAAAAAAAAPf/4O4//9AAB/////wAAAAAAAAAAADwAPb////////4m//gAAAAAAAf+AAAAAAf+A8f//4AB////8gAAAAAAA/gAAAAAfv/////////////8AAAAAB///+H//H/+PeDwf+AA3////AAAAAAA//4AAAA8fv///////////////P8wAf////////A4CPz4H8AAP///wAAAAAAD///wADH/n3/////////////////8AD////////////34Z/wA///4AAAAAAAP///+M////n/////////////////+4E/////////////gD/8Af//gAAIAAAAf//4+P////f/////////////////fw/////////////6AD8YAf/wAAf8AAAA/8f+D///////////////////////AgEf///////////zw7/AAP/gAAP4AAAB/4/+f//////////////////////8AMAf//////////+DIA/gAH/gAAAAAAAH/z/////////////////////////+AAH///////////8AwgGAAD+AAAAAAAA//H/////////////////////////6AAP///////////wAA/AAAB+AAAAAAAB/+H//////////////////////nP+AAAH//z////////wAA/wAAAOAAAAAAAB//D/////////////////////+A/4AAAA/zAD///////gAA/4wAAAAAAAAAAB//Ab///////////////////+eDgAAAAABwAA///////4AA/94AAAAAAAAAYA5+A///////////////////4AAHAAAAAADcAAD//////4AAf/8AAAAAAAAA8AC+C///////////////////wAAfgAAAAAMAAAA///////wAf/8AAAAAAAAA4AO8H///////////////////AAA/gAAAABgAAAA///////8A///AAAAAAAAA8ANwH//////////////////8AAB/AAAAAEAAAAAf///////z///4AAAAAAAHOAEDv//////////////////+AAA+AAAAAAAAAABH///////x///8AAAAAAAHHAf/////////////////////6AA8AAAAAAAAAAAD///////x///8AAAAAAAGPz//////////////////////6AAwAAAAAAAAAAAD///////9///6AAAAAAAAPj//////////////////////6AAQAAAAAAAAAAAC///////////MAAAAAAAAYf//////////////////////7AAAAAAAAAAAAAABv////////+MNAAAAAAAAD///////////////////////zAAAAAAAAAAAAAAAH////////7gfgAAAAAAAf///////////////////////yAAAAAAAAAAAAAAAL/////////gCgAAAAAAAH///////////////////////iAAAAAAAAAAAAAAAP/////////pAAAAAAAAAD/////uP/x//////////////DAAAAAAAAAAAAAAAP/////////+AAAAAAAAAB//v//Gf/B/////////////+AAAAAAAAAAAAAAAAP////////8wAAAAAAAAAB//H/+AP+P/////////////8CAAAAAAAAAAAAAAAP////////wAAAAAAAAADj/jz/8AD/H/////////////4HgAAAAAAAAAAAAAAP////////gAAAAAAAAAH/4Bw/8AA/B////////////+APAAAAAAAAAAAAAAAP////////gAAAAAAAAAH/wA8f8Ph/g////////////8AAAAAAAAAAAAAAAAAP///////8AAAAAAAAAAH/gMHfJ///x///////////v4AMAAAAAAAAAAAAAAAP///////8AAAAAAAAAAH/AMCOP///h//////////+JwAMAAAAAAAAAAAAAAAH///////4AAAAAAAAAAH/AAAHP///g//////////8BwAIAAAAAAAAAAAAAAAH///////wAAAAAAAAAAH+AAYGH///w//////////+w4A4AAAAAAAAAAAAAAAD///////wAAAAAAAAAAAgf+ACBs//////////////g4D4AAAAAAAAAAAAAAAB///////wAAAAAAAAAAAj/+AAAA//////////////AYf4AAAAAAAAAAAAAAAA///////gAAAAAAAAAAB//8AAAA//////////////Ah2AAAAAAAAAAAAAAAAAP/////+AAAAAAAAAAAD//+AAAB//////////////gDwAAAAAAAAAAAAAAAAAH/////8AAAAAAAAAAAH///4GAB//////////////gDAAAAAAAAAAAAAAAAAAG/////4AAAAAAAAAAAP///8P4h//////////////wCAAAAAAAAAAAAAAAAAACf////4AAAAAAAAAAAP////v////////////////gAAAAAAAAAAAAAAAAAAABP//hgYAAAAAAAAAAAP//////3//P///////////wAAAAAAAAAAAAAAAAAAAAv//AAYAAAAAAAAAAAf//////9//H///////////wAAAAAAAAAAAAAAAAAAAB3/+AAcAAAAAAAAAAB///////4//h///////////gAAAAAAAAAAAAAAAAAAAAR/+AANAAAAAAAAAAD///////8//wH//////////AAAAAAAAAAAAAAAAAAAAAJ/+AAEAAAAAAAAAAH///////+f/0B/////////+AAAAAAAAAAAAAAAAAAAAAI/8AAAAAAAAAAAAAH///////+f/44Af///////+QAAAAAAAAAAAAAAAAAAAAAf8AAAAAAAAAAAAAP////////H//+AP///////4gAAAAAAAAAAAAAAAAAAAAAP8AAuAAAAAAAAAAP////////H///AD///v///ggAAAAAAAAAAAAAAAAAAAAAH+AABgAAAAAAAAAf////////n//+AD//4P//YAAAAAAAAAAAAAAAAAAAAAAAP+A4AYAAAAAAAAAP////////j//+AAf/4H/+AAAAAAAAAAAAAAAAgAAAAAAAH/B4ABwAAAAAAAAP////////h//8AAf/gD/8YAAAAAAAAAAAAAAAAAAAAAAAD/nwAD9AAAAAAAAP////////x//4AAf/AD/8QAAAAAAAAAAAAAAAAAAAAAAAAf/wAAAAAAAAAAAP////////4//gAAf+AD/+AAwAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAf////////4f+AAAf8AD//AAwAAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAf////////8f8AAAPwAAP/gAwAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAf////////+fgAAAPwAAP/gAwAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAf/////////eAAAAHwAAP/gAMAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAf/////////gAAAAHwAAM/gACAAAAAAAAAAAAAAAAAAAAAAAADABAAAAAAAAAP/////////gYAAADwAAEfgAJAAAAAAAAAAAAAAAAAAAAAAAADgPfKAAAAAAAH/////////34AAADwAAIOABAAAAAAAAAAAAAAAAAAAAAAAAAAyPf+AAAAAAAD//////////4AAADoAAIEACBAAAAAAAAAAAAAAAAAAAAAAAAA8///AAAAAAAB//////////wAAABIAAMAAAFAAAAAAAAAAAAAAAAAAAAAAAAAE///gAAAAAAB//////////wAAAAMAAEAAALgAAAAAAAAAAAAAAAAAAAAAAAAAf//wAAAAAAAf/////////gAAAAMAADAAMCAAAAAAAAAAAAAAAAAAAAAAAAAA////gAAAAAAP/B///////gAAAAAAADgAOAAAAAAAAAAAAAAAAAAAAAAAAAAAf///wAAAAAACAA///////AAAAAAAAxgA+AAAAAAAAAAAAAAAAAAAAAAAAAAAf///4AAAAAAAAAD/////+AAAAAAAAZgB4AAAAAAAAAAAAAAAAAAAAAAAAAAB////4AAAAAAAAAD/////8AAAAAAAAMwH8AAAAAAAAAAAAAAAAAAAAAAAAAAB////8AAAAAAAAAH/////4AAAAAAAAHQf8AIAAAAAAAAAAAAAAAAAAAAAAAAD////8AAAAAAAAAH/////gAAAAAAAAHgf88IAAAAAAAAAAAAAAAAAAAAAAAAD////+AAAAAAAAAH/////AAAAAAAAADwf8AAgAAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAAH/////AAAAAAAAABwP5wBwAAAAAAAAAAAAAAAAAAAAAAAH/////6AAAAAAAAD////+AAAAAAAAAB8P5wATwAAAAAAAAAAAAAAAAAAAAAAD//////4AAAAAAAB////8AAAAAAAAAA8AxQif+AAAAAAAAAAAAAAAAAAAAAAH//////8AAAAAAAB////4AAAAAAAAAAcAAIAD/gAAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAA////4AAAAAAAAAAMAAIAI/ywAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAA////4AAAAAAAAAADgAAAI/8BAAAAAAAAAAAAAAAAAAAAD///////gAAAAAAAf///4AAAAAAAAAAB+AAAA/4AIAAAAAAAAAAAAAAAAAAAB///////gAAAAAAAf///4AAAAAAAAAAAAmogAOMAAAAAAAAAAAAAAAAAAAAAB///////AAAAAAAAf///8AAAAAAAAAAAABCAAAGADAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAf///8AAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAf/////+AAAAAAAAP///8AAAAAAAAAAAAAAAgCAAAAAAAAAAAAAAAAAAAAAAAf/////8AAAAAAAAf///+AQAAAAAAAAAAAAB+CAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAAf///+AQAAAAAAAAAAAAD8DAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAA////+AwAAAAAAAAAAAA38DgAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAA////8BwAAAAAAAAAAAD/8DgAAAAAAAAAAAAAAAAAAAAAAB/////4AAAAAAAA////8PwAAAAAAAAAAAD//HwAABABAAAAAAAAAAAAAAAAAAf////4AAAAAAAA////wPgAAAAAAAAAAAP//3wAAAACAAAAAAAAAAAAAAAAAAP////wAAAAAAAA////APgAAAAAAAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAAf///4AAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAD////+AAIAAAAAAAAAAAAAAAAAAAAP////gAAAAAAAAP//+AfAAAAAAAAAAAf////+AAEAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAP///AfAAAAAAAAAAA//////AAAAAAAAAAAAAAAAAAAAAAAP///4AAAAAAAAAP//+APAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAf///gAAAAAAAAAH//+AOAAAAAAAAAAB//////wAAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAH//4AEAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAH//4AAAAAAAAAAAAB//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAH//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAD//wAAAAAAAAAAAAAf/////8AAAAAAAAAAAAAAAAAAAAAAf//8AAAAAAAAAAB//gAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///8AAAAAAAAAAB//gAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///4AAAAAAAAAAA//AAAAAAAAAAAAAAP/////4AAAAAAAAAAAAAAAAAAAAAAf//wAAAAAAAAAAA/+AAAAAAAAAAAAAAP/AP//wAAAAAAAAAAAAAAAAAAAAAA///gAAAAAAAAAAA/4AAAAAAAAAAAAAAf8AG//gAAAAAAAAAAAAAAAAAAAAAA//3AAAAAAAAAAAAYAAAAAAAAAAAAAAAOAAF//gAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAABAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAAgAAAAAAAAAAAAAAAAAD//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAAQAAAAAAAAAAAAAAAAAB//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYAAAAcAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAADQAAAAAAAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAHAAAAAAAAAAAAAAAAAAB/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAOAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAH4AAAAAAB4HgAD8AAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAA//AAAD//////////wAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAf///4Af///////////AAAAAAAAAAAAAAAAAAAAAAAz4AAAAAAAAAAAAAAAPz////8B/////////////wAAAAAAAAAAAAAAAAAAAAA78AAAAAAAAAAA8/8///////wf/////////////+AAAAAAAAAAAAAAAAAAAAH9+AAAAAAAAZ////////////w////////////////4AAAAAAAAAAAAAAAAAAAB+AAAAAAAB//////////////////////////////4AAAAAAAAABmAAB8f+HB/+AAAAAAAP//////////////////////////////gAAAAAAAAP/Y/oAf/////4AAAAAAAP/////////////////////////////8AAAAAAAD/////////////gAAAAAAB//////////////////////////////wAAAAAAAD////////////wAAAAAAP///////////////////////////////wAAAAAD/////////////4AAAAAAD////////////////////////////////wAAAADh/////////////AAAAB8A/////////////////////////////////+AAAAA4Af///////////gAAAH+AA///////////////////////////////+AAAAAAAAH///////////+A/A/wAA///////////////////////////////8AAAAAAAf//////////////gAAAf////////////////////////////////+AAAAAAAH///////////////h////////////////////////////////////wAAAAAAP/////////////////////////////////////////////////////gA+/gAAH/////////////////////////////////////////////////////8/////v//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////";
+
+/* ---------- land bitmap decode + dot grid ---------- */
+const LAND = (() => { const s = atob(LAND_B64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; })();
+const isLand = (lat, lon) => {
+  const r = Math.min(179, Math.max(0, Math.floor(90 - lat))), c = Math.min(359, Math.max(0, Math.floor(lon + 180)));
+  const i = r * 360 + c; return (LAND[i >> 3] & (128 >> (i & 7))) !== 0;
+};
+const RAD = Math.PI / 180;
+const dots = [];                                   // land dots only, evenly spaced on the sphere
+for (let lat = -88; lat <= 88; lat += CFG.dotStep) {
+  const n = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / CFG.dotStep));
+  for (let i = 0; i < n; i++) {
+    const lon = -180 + (i + .5) * 360 / n;
+    if (isLand(lat, lon)) dots.push({ lat, lon, x: Math.cos(lat * RAD) * Math.sin(lon * RAD), y: Math.sin(lat * RAD), z: Math.cos(lat * RAD) * Math.cos(lon * RAD) });
+  }
+}
+
+/* ---------- canvas setup ---------- */
+const cv = document.getElementById('globe'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, R = 0, CX = 0, CY = 0;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  const wide = W > 900;
+  R = Math.min(wide ? W * .3 : W * .4, H * (wide ? .36 : .27));
+  CX = wide ? W * .5 : W * .5; CY = wide ? H * .53 : H * .47;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- rotation state ---------- */
+let rotY = -20, pitch = CFG.tilt;                  // degrees
+let velY = 0, dragging = false, lastX = 0, lastY = 0, idleSince = performance.now();
+let focus = null;                                  // {rotY, pitch} while animating
+let active = -1, hover = -1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* rotate a 3D point (x,y,z) to screen space: rotY (lon), pitch (lat) */
+function project(x, y, z) {
+  const a = rotY * RAD, ca = Math.cos(a), sa = Math.sin(a);
+  const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;          // y-axis rotation
+  const p = pitch * RAD, cp = Math.cos(p), sp = Math.sin(p);
+  const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;          // x-axis tilt
+  return { sx: CX + x1 * R, sy: CY - y2 * R, z: z2 };
+}
+const ll = (lat, lon) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+
+/* ---------- list UI ---------- */
+const listEl = document.getElementById('gList');
+document.getElementById('gCount').textContent = String(SHOWROOMS.length).padStart(2, '0');
+SHOWROOMS.forEach((s, i) => listEl.insertAdjacentHTML('beforeend',
+  `<li><button type="button" data-i="${i}"><i></i><span><strong>${s.city}</strong><small>${s.country}</small></span></button></li>`));
+const btns = [...listEl.querySelectorAll('button')];
+listEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+
+function select(i) {
+  active = i;
+  btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i); });
+  if (i < 0) return;
+  const s = SHOWROOMS[i];
+  let target = -s.lon, d = ((target - rotY) % 360 + 540) % 360 - 180;      // shortest path
+  focus = { rotY: rotY + d, pitch: Math.max(-35, Math.min(45, s.lat)) };
+  btns[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------- drag / hover / click ---------- */
+function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function pick(mx, my) {                            // which showroom dot is under the cursor
+  let best = -1, bd = 16;
+  SHOWROOMS.forEach((s, i) => { const [x, y, z] = ll(s.lat, s.lon), p = project(x, y, z); if (p.z < .05) return; const d = Math.hypot(p.sx - mx, p.sy - my); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+let downAt = null;
+cv.addEventListener('pointerdown', e => { dragging = true; focus = null; velY = 0; [lastX, lastY] = pos(e); downAt = [lastX, lastY]; cv.setPointerCapture(e.pointerId); cv.classList.add('is-drag'); });
+cv.addEventListener('pointermove', e => {
+  const [x, y] = pos(e);
+  if (dragging) { const dx = x - lastX, dy = y - lastY; rotY += dx * .35; velY = dx * .35; pitch = Math.max(-60, Math.min(60, pitch + dy * .25)); lastX = x; lastY = y; idleSince = performance.now(); }
+  else { hover = pick(x, y); cv.classList.toggle('is-pointer', hover >= 0); }
+});
+addEventListener('pointerup', e => {
+  if (!dragging) return; dragging = false; cv.classList.remove('is-drag'); idleSince = performance.now();
+  const [x, y] = pos(e); if (downAt && Math.hypot(x - downAt[0], y - downAt[1]) < 5) { const i = pick(x, y); if (i >= 0) select(i); }
+});
+cv.addEventListener('pointerleave', () => { hover = -1; cv.classList.remove('is-pointer'); });
+
+/* ---------- draw ---------- */
+const GRAT = [];                                   // wireframe: latitude + longitude lines
+for (let lat = -60; lat <= 60; lat += 30) { const l = []; for (let lon = -180; lon <= 180; lon += 6) l.push(ll(lat, lon)); GRAT.push(l); }
+for (let lon = -180; lon < 180; lon += 30) { const l = []; for (let lat = -90; lat <= 90; lat += 6) l.push(ll(lat, lon)); GRAT.push(l); }
+
+let onScreen = true;
+new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen) { last = performance.now(); resize(); } }).observe(cv);
+let t0 = performance.now(), last = t0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!onScreen) return;                            // skip drawing when off screen (saves GPU/CPU)
+  const dt = Math.min(50, now - last) / 16.67; last = now;
+
+  // rotation: focus animation > drag inertia > auto-rotate
+  if (focus) {
+    rotY += (focus.rotY - rotY) * (1 - Math.pow(.001, dt / 60 * 1.6)); pitch += (focus.pitch - pitch) * (1 - Math.pow(.001, dt / 60 * 1.6));
+    if (Math.abs(focus.rotY - rotY) < .05 && Math.abs(focus.pitch - pitch) < .05) { rotY = focus.rotY; pitch = focus.pitch; focus = null; idleSince = now + 4000; }
+  } else if (!dragging) {
+    rotY += velY * dt; velY *= Math.pow(.94, dt);
+    if (!reduce && now - idleSince > 2500 && active < 0) rotY += CFG.autoSpeed * dt;
+  }
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // sphere body + glow rim
+  const g = ctx.createRadialGradient(CX - R * .25, CY - R * .3, R * .1, CX, CY, R);
+  g.addColorStop(0, 'rgba(77,166,255,.07)'); g.addColorStop(1, 'rgba(10,18,32,.55)');
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.fillStyle = g; ctx.fill();
+  const rim = ctx.createRadialGradient(CX, CY, R * .92, CX, CY, R * 1.12);
+  rim.addColorStop(0, 'rgba(77,166,255,0)'); rim.addColorStop(.45, 'rgba(77,166,255,.22)'); rim.addColorStop(1, 'rgba(77,166,255,0)');
+  ctx.beginPath(); ctx.arc(CX, CY, R * 1.12, 0, 7); ctx.fillStyle = rim; ctx.fill();
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.strokeStyle = 'rgba(160,200,255,.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // wireframe lines (front side clear, back side very faint)
+  ctx.lineWidth = 1;
+  GRAT.forEach(line => {
+    let prev = null;
+    line.forEach(v => {
+      const p = project(v[0], v[1], v[2]);
+      if (prev) {
+        const front = (p.z + prev.z) > 0;
+        ctx.strokeStyle = front ? 'rgba(140,185,255,.20)' : 'rgba(140,185,255,.05)';
+        ctx.beginPath(); ctx.moveTo(prev.sx, prev.sy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
+      }
+      prev = p;
+    });
+  });
+
+  // dot matrix (land)
+  const sz = Math.max(1, R / 230);
+  for (let i = 0; i < dots.length; i++) {
+    const d = dots[i], p = project(d.x, d.y, d.z);
+    if (p.z > 0) { ctx.fillStyle = `rgba(215,228,255,${.28 + p.z * .6})`; const r = sz * (.75 + p.z * .55); ctx.fillRect(p.sx - r, p.sy - r, r * 2, r * 2); }
+    else { ctx.fillStyle = 'rgba(160,190,255,.07)'; ctx.fillRect(p.sx - sz * .5, p.sy - sz * .5, sz, sz); }
+  }
+
+  // showroom markers: small blue dot + pulse; name tag on the active one
+  const T = now / 1000;
+  SHOWROOMS.forEach((s, i) => {
+    const [x, y, z] = ll(s.lat, s.lon), p = project(x, y, z);
+    if (p.z < .02) return;
+    const fade = Math.min(1, p.z * 3), on = i === active, hv = i === hover;
+    const ph = (T * .8 + i * .37) % 1;
+    ctx.beginPath(); ctx.arc(p.sx, p.sy, 3 + ph * (on ? 18 : 12), 0, 7);
+    ctx.strokeStyle = `rgba(${CFG.blue},${(1 - ph) * .65 * fade})`; ctx.lineWidth = 1.2; ctx.stroke();
+    const gr = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, on ? 20 : 12);
+    gr.addColorStop(0, `rgba(${CFG.blue},${.55 * fade})`); gr.addColorStop(1, `rgba(${CFG.blue},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.sx, p.sy, on ? 20 : 12, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.sx, p.sy, on || hv ? 4.2 : 3.2, 0, 7); ctx.fillStyle = `rgba(${CFG.blue},${fade})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.sx, p.sy, 1.3, 0, 7); ctx.fillStyle = `rgba(255,255,255,${fade})`; ctx.fill();
+  });
+
+  // tag: active or hovered showroom
+  const ti = hover >= 0 ? hover : active;
+  if (ti >= 0) {
+    const s = SHOWROOMS[ti], [x, y, z] = ll(s.lat, s.lon), p = project(x, y, z);
+    if (p.z > .05) {
+      const lx = p.sx + 26, ly = p.sy - 40;
+      ctx.strokeStyle = `rgba(${CFG.blue},.9)`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(lx, ly); ctx.lineTo(lx + 8, ly); ctx.stroke();
+      ctx.font = '500 11px Orbitron, sans-serif'; ctx.textBaseline = 'alphabetic';
+      ctx.shadowColor = 'rgba(5,7,11,.95)'; ctx.shadowBlur = 8;      // keeps the label readable over the dots
+      const t1 = s.city.toUpperCase(), t2 = s.country.toUpperCase();
+      ctx.fillStyle = '#fff'; ctx.letterSpacing = '2px'; ctx.fillText(t1, lx + 14, ly + 4);
+      ctx.font = '400 10px Jost, sans-serif'; ctx.fillStyle = `rgba(${CFG.blue},1)`; ctx.fillText(t2, lx + 14, ly + 19);
+      ctx.letterSpacing = '0px'; ctx.shadowBlur = 0;
+    }
+  }
+}
+requestAnimationFrame(frame);
+select(-1);
+addEventListener('load', resize);
+
+})();
+</script>
+</body>
+</html>

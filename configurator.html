@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bespoke Configurator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="configurator.css">
+</head>
+<body>
+
+<header class="header">
+  <button class="header__btn header__menu" id="openMenu" aria-expanded="false" aria-controls="panel">
+    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    Menu
+  </button>
+
+  <a class="logo" href="index.html" aria-label="AVRÉON home">
+    <svg viewBox="-2 -2 108 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="avMetal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8a8688"/>
+          <stop offset=".35" stop-color="#f4f4f4"/>
+          <stop offset=".7" stop-color="#b9b6b8"/>
+          <stop offset="1" stop-color="#3a3638"/>
+        </linearGradient>
+        <linearGradient id="avEdge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e8e8e8"/>
+          <stop offset=".5" stop-color="#8d9094"/>
+          <stop offset="1" stop-color="#d4d4d4"/>
+        </linearGradient>
+        <filter id="avShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="3" stdDeviation="0.6" flood-color="#000" flood-opacity=".6"/>
+        </filter>
+        <path id="avBlade" d="M2 2 L58 2 C70 4 71 12 62 14 L30 14 C23 15 20 19 14.5 25 Z"/>
+      </defs>
+      <g filter="url(#avShadow)" fill="url(#avMetal)" stroke="url(#avEdge)" stroke-width="1.6" stroke-linejoin="round">
+        <use href="#avBlade"/>
+        <use href="#avBlade" transform="rotate(120 50 29)"/>
+        <use href="#avBlade" transform="rotate(240 50 29)"/>
+      </g>
+    </svg>
+  </a>
+
+  <a class="header__btn header__right" href="#">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+    Find a dealer
+  </a>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<nav class="panel" id="panel" aria-label="Main" aria-hidden="true">
+  <button class="panel__close" id="closeMenu">
+    <svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg>
+    Close
+  </button>
+  <ul class="menu">
+    <li><a href="index.html">Inspiring Greatness</a></li>
+    <li><a href="#">Models</a></li>
+    <li><a href="configurator.html" aria-current="page">Bespoke</a></li>
+    <li><a href="#">Ownership</a></li>
+    <li><a href="#">Provenance</a></li>
+    <li><a href="#">Boutique</a></li>
+    <li><a href="#">Muse Arts Programme</a></li>
+  </ul>
+</nav>
+
+<main class="cfg">
+
+  <!-- ===== Car preview ===== -->
+  <section class="cfg__stage" aria-label="Car preview">
+    <div class="photo">
+      <div class="viewer" id="viewer" aria-label="3D car preview. Drag to rotate, scroll to zoom.">
+        <div class="hotspots" id="hotspots"></div>
+        <div class="viewer__hint">Drag to rotate · Scroll to zoom · Tap a pin for details</div>
+      </div>
+    </div>
+
+    <div class="quick" id="quickPaint" role="group" aria-label="Quick paint colours"></div>
+
+    <div class="stage__meta">
+      <p class="stage__tag">Bespoke Configurator</p>
+      <p class="stage__name"><i class="dot" id="paintDot"></i><span data-val="paint"></span> · <span data-val="wheel"></span></p>
+    </div>
+  </section>
+
+  <!-- ===== Controls ===== -->
+  <aside class="cfg__panel" aria-label="Customise your car">
+    <div class="cfg__scroll">
+      <p class="eyebrow">Bespoke</p>
+      <h1>Design your AVRÉON</h1>
+
+      <section class="group">
+        <h2>Paint <span class="val" data-val="paint"></span></h2>
+        <div class="swatches" data-group="paint"></div>
+        <h3>Finish <span class="val" data-val="finish"></span></h3>
+        <div class="chips" data-group="finish"></div>
+      </section>
+
+      <section class="group">
+        <h2>Wheels <span class="val" data-val="wheel"></span></h2>
+        <div class="chips" data-group="wheel"></div>
+        <h3>Rim colour <span class="val" data-val="rim"></span></h3>
+        <div class="swatches" data-group="rim"></div>
+      </section>
+
+      <section class="group">
+        <h2>Your build</h2>
+        <ul class="summary" id="summary"></ul>
+      </section>
+    </div>
+
+    <footer class="cfg__foot">
+      <div class="total">
+        <span>Estimated total</span>
+        <strong id="total">₹0</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn--ghost" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="copyBtn">Copy summary</button>
+      </div>
+    </footer>
+  </aside>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ================= Menu (same as home page) ================= */
+  const body = document.body;
+  const menuPanel = $('#panel');
+  const openBtn = $('#openMenu');
+  const closeBtn = $('#closeMenu');
+  const overlay = $('#overlay');
+
+  function setMenu(open) {
+    body.classList.toggle('menu-open', open);
+    openBtn.setAttribute('aria-expanded', open);
+    menuPanel.setAttribute('aria-hidden', !open);
+    (open ? closeBtn : openBtn).focus({ preventScroll: true });
+  }
+  openBtn.addEventListener('click', () => setMenu(true));
+  closeBtn.addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && body.classList.contains('menu-open')) setMenu(false);
+  });
+
+  /* ================= Options & prices (INR) ================= */
+  const KEY = 'avreon-build-v1';
+  const BASE_PRICE = 18500000; // base car price, change as you like
+
+  const OPTIONS = {
+    paint: [
+      { id: 'ocean',  name: 'Ocean Blue',    hex: '#1f6fe0', price: 0 },
+      { id: 'pearl',  name: 'Pearl White',   hex: '#eceff4', price: 350000 },
+      { id: 'onyx',   name: 'Onyx Black',    hex: '#15171b', price: 0 },
+      { id: 'rosso',  name: 'Rosso Corsa',   hex: '#c4161c', price: 250000 },
+      { id: 'sage',   name: 'Sage Green',    hex: '#5f7d63', price: 300000 },
+      { id: 'sun',    name: 'Solar Yellow',  hex: '#f2c200', price: 300000 },
+      { id: 'slate',  name: 'Slate Grey',    hex: '#5d6670', price: 0 },
+      { id: 'copper', name: 'Copper Bronze', hex: '#a8643a', price: 450000 },
+    ],
+    finish: [
+      { id: 'gloss',    name: 'Gloss',    price: 0 },
+      { id: 'metallic', name: 'Metallic', price: 150000 },
+      { id: 'matte',    name: 'Matte',    price: 400000 },
+    ],
+    wheel: [
+      { id: 'spoke5',  name: 'Classic 5-Spoke', price: 0 },
+      { id: 'multi',   name: 'Multi-Spoke',     price: 180000 },
+      { id: 'turbine', name: 'Turbine',         price: 220000 },
+      { id: 'disc',    name: 'Aero Disc',       price: 260000 },
+    ],
+    rim: [
+      { id: 'silver', name: 'Silver', hex: '#c9ced6', price: 0 },
+      { id: 'black',  name: 'Black',  hex: '#1b1d21', price: 0 },
+      { id: 'gold',   name: 'Gold',   hex: '#c9a24b', price: 80000 },
+      { id: 'bronze', name: 'Bronze', hex: '#8a5a3a', price: 80000 },
+      { id: 'white',  name: 'White',  hex: '#f2f2f2', price: 0 },
+    ],
+  };
+
+  const GROUPS = {
+    paint: 'swatch', finish: 'chip',
+    wheel: 'chip', rim: 'swatch',
+  };
+
+  const DEFAULTS = {
+    paint: 'ocean', finish: 'gloss', wheel: 'spoke5', rim: 'silver',
+  };
+
+  const FINISH_LOOK = {
+    gloss:    { shine: 0.9,  flake: 0 },
+    metallic: { shine: 0.7,  flake: 0.45 },
+    matte:    { shine: 0.25, flake: 0 },
+  };
+
+  /* ================= State ================= */
+  const state = { ...DEFAULTS };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') Object.assign(state, saved);
+  } catch (_) { /* storage unavailable */ }
+
+  Object.keys(OPTIONS).forEach(k => {
+    if (!OPTIONS[k].some(o => o.id === state[k])) state[k] = DEFAULTS[k];
+  });
+
+  const pick = key => OPTIONS[key].find(o => o.id === state[key]);
+
+  /* ================= Helpers ================= */
+  const inr = n => '₹' + n.toLocaleString('en-IN');
+  const short = n => n === 0
+    ? 'Included'
+    : '+₹' + (n >= 100000 ? +(n / 1e5).toFixed(2) + 'L' : n / 1000 + 'K');
+
+  /* ================= Build option buttons ================= */
+  Object.entries(GROUPS).forEach(([key, type]) => {
+    const box = $(`[data-group="${key}"]`);
+    box.innerHTML = OPTIONS[key].map(o => type === 'swatch'
+      ? `<button type="button" class="swatch" data-key="${key}" data-id="${o.id}" style="--c:${o.hex}" aria-label="${o.name}" title="${o.name}${o.price ? ' (' + short(o.price) + ')' : ''}"></button>`
+      : `<button type="button" class="chip" data-key="${key}" data-id="${o.id}">${o.name}<small>${short(o.price)}</small></button>`
+    ).join('');
+  });
+
+  /* quick paint column next to the 3D car */
+  const quick = $('#quickPaint');
+  quick.innerHTML = OPTIONS.paint.map(o =>
+    `<button type="button" class="swatch" data-key="paint" data-id="${o.id}" style="--c:${o.hex}" aria-label="${o.name}" title="${o.name}"></button>`
+  ).join('');
+  quick.addEventListener('click', e => {
+    const b = e.target.closest('[data-key]');
+    if (!b) return;
+    state.paint = b.dataset.id;
+    update();
+  });
+
+  /* ================= Update everything ================= */
+  const paintDot = $('#paintDot');
+
+  function update() {
+    const paint = pick('paint');
+    const finish = pick('finish');
+    const wheel = pick('wheel');
+    const rim = pick('rim');
+
+    paintDot.style.background = paint.hex;
+
+    // active states
+    $$('[data-key]').forEach(b => {
+      const on = state[b.dataset.key] === b.dataset.id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on);
+    });
+
+    // labels
+    const names = {
+      paint: paint.name, finish: finish.name, wheel: wheel.name, rim: rim.name,
+    };
+    $$('[data-val]').forEach(el => { el.textContent = names[el.dataset.val]; });
+
+    // summary + total
+    const lines = [
+      ['Paint',    `${paint.name} · ${finish.name}`, paint.price + finish.price],
+      ['Wheels',   `${wheel.name} · ${rim.name}`,    wheel.price + rim.price],
+    ];
+    const total = BASE_PRICE + lines.reduce((s, l) => s + l[2], 0);
+
+    $('#summary').innerHTML =
+      `<li><span class="k">Base car</span><span></span><span class="p">${inr(BASE_PRICE)}</span></li>` +
+      lines.map(([k, v, p]) =>
+        `<li><span class="k">${k}</span><span>${v}</span><span class="p">${short(p)}</span></li>`).join('');
+    $('#total').textContent = inr(total);
+
+    summaryText = [
+      'My AVRÉON build',
+      ...lines.map(([k, v, p]) => `${k}: ${v}${p ? ' (' + short(p) + ')' : ''}`),
+      `Estimated total: ${inr(total)}`,
+    ].join('\n');
+
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* ignore */ }
+
+    // tell the 3D viewer what changed
+    window.__cfg = {
+      paint: paint.hex, finish: finish.id, rim: rim.hex,
+    };
+    window.dispatchEvent(new CustomEvent('cfg:update', { detail: window.__cfg }));
+  }
+
+  let summaryText = '';
+
+  /* ================= Events ================= */
+  $('.cfg__panel').addEventListener('click', e => {
+    const b = e.target.closest('[data-key]');
+    if (!b) return;
+    state[b.dataset.key] = b.dataset.id;
+    update();
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    Object.assign(state, DEFAULTS);
+    update();
+  });
+
+  const copyBtn = $('#copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(summaryText); ok = true; } catch (_) { /* ignore */ }
+    copyBtn.textContent = ok ? 'Copied' : 'Copy failed';
+    setTimeout(() => { copyBtn.textContent = 'Copy summary'; }, 1600);
+  });
+
+  update();
+})();
+</script>
+
+<!-- ===== 3D viewer (Three.js) ===== -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* Put your own model at models/car.glb to replace this demo car.
+   Then update the mesh names in NAMES below to match your model. */
+const MODEL_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/ferrari.glb';
+const NAMES = {
+  body: ['body'],
+  rims: ['rim_fl', 'rim_fr', 'rim_rl', 'rim_rr'],
+  glass: ['glass'],
+  wheels: ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'],
+};
+
+const host = document.getElementById('viewer');
+const loading = { style: {}, textContent: '' }; // loading text removed
+if (!host) throw new Error('viewer missing');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 100);
+camera.position.set(6.4, 1.2, 0.3);        // starts in a static side view
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.zoomSpeed = 0.9;
+controls.minDistance = 0.5;               // can dolly in close; the car's box keeps the camera outside the body
+controls.maxDistance = 11;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.target.set(0, 0.5, 0);
+controls.autoRotate = false;
+
+/* soft contact shadow under the car */
+const shadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(9, 9),
+  new THREE.MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = 0.001;
+scene.add(shadow);
+
+function makeShadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(0,0,0,.65)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+/* materials the options control */
+const bodyMat = new THREE.MeshPhysicalMaterial({
+  color: 0x1f6fe0, metalness: 0.9, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03,
+});
+const rimMat = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.25 });
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x34506f, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.6,
+});
+
+const FINISH = {
+  gloss:    { metalness: 0.9, roughness: 0.35, clearcoat: 1,   clearcoatRoughness: 0.03 },
+  metallic: { metalness: 1.0, roughness: 0.45, clearcoat: 1,   clearcoatRoughness: 0.08 },
+  matte:    { metalness: 0.2, roughness: 0.85, clearcoat: 0,   clearcoatRoughness: 0.5  },
+};
+
+let car = null;
+const wheels = [];
+
+function apply(c) {
+  if (!c) return;
+  bodyMat.color.set(c.paint);
+  Object.assign(bodyMat, FINISH[c.finish] || FINISH.gloss);
+  rimMat.color.set(c.rim);
+  bodyMat.needsUpdate = true;
+}
+window.addEventListener('cfg:update', e => apply(e.detail));
+
+/* ---- hotspots ----
+   'at' is [across, height, along] as fractions of the car's bounding box:
+   across -1..1 (left..right), height 0..1 (ground..roof), along -1..1 (rear..front).
+   'normal' is the direction the spot faces; it dims when the camera is on the other side.
+   Double-click the car to print the 'at' values for any spot in the console. */
+const FRONT = -1; // this demo model faces -z. Flip to 1 if the pins show up at the back of your own model
+const HOTSPOTS = [
+  { type: 'pin', n: 1, title: 'Forged Rims',  sub: '19 inch / 20 inch · Nero Lucido', at: [.88, .27, .58],  normal: [1, 0, 0] },
+  { type: 'pin', n: 2, title: 'Headlight',    sub: 'LED DRL · Bi-xenon',              at: [.7, .5, .88],    normal: [.6, .3, .7] },
+  { type: 'dot',       title: 'Aero door mirror', sub: 'Heated · auto-fold',          at: [.95, .72, .12],  normal: [1, .3, 0] },
+  { type: 'dot',       title: 'Side air intake',  sub: 'Engine cooling',              at: [1, .45, -.3],    normal: [1, 0, 0] },
+  { type: 'dot',       title: 'Roofline',         sub: 'Panoramic glass',             at: [0, 1, -.05],     normal: [0, 1, 0] },
+  { type: 'dot',       title: 'Front intake',     sub: 'Active aero flaps',           at: [.5, .22, 1],     normal: [.3, 0, 1] },
+];
+const hsLayer = document.getElementById('hotspots');
+const hsItems = [];
+let carBox = null;
+
+function buildHotspots() {
+  car.updateMatrixWorld(true);
+  carBox = new THREE.Box3().setFromObject(car);
+  const size = carBox.getSize(new THREE.Vector3());
+  const mid = carBox.getCenter(new THREE.Vector3());
+
+  HOTSPOTS.forEach(h => {
+    /* every spot is mirrored onto the other side of the car too */
+    [1, -1].forEach(side => {
+      const anchor = new THREE.Object3D();
+      anchor.position.copy(car.worldToLocal(new THREE.Vector3(
+        mid.x + h.at[0] * side * size.x / 2,
+        carBox.min.y + h.at[1] * size.y,
+        mid.z + h.at[2] * FRONT * size.z / 2
+      )));
+      car.add(anchor);
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'hs hs--' + h.type;
+      el.setAttribute('aria-label', h.title);
+      el.innerHTML = (h.type === 'pin' ? `<i><b>${h.n}</b></i>` : '<i></i>') +
+                     `<span class="hs__tip"><b>${h.title}</b><small>${h.sub}</small></span>`;
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = !el.classList.contains('is-open');
+        closeHotspots();
+        el.classList.toggle('is-open', open);
+      });
+      hsLayer.appendChild(el);
+
+      hsItems.push({
+        el, anchor,
+        normal: new THREE.Vector3(h.normal[0] * side, h.normal[1], h.normal[2] * FRONT).normalize(),
+      });
+    });
+  });
+}
+
+function closeHotspots() { hsItems.forEach(i => i.el.classList.remove('is-open')); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.hs')) closeHotspots(); });
+
+/* hotspots vanish while the camera moves and fade back once it settles */
+const SETTLE_MS = 350;
+const _lastPos = new THREE.Vector3(), _lastTarget = new THREE.Vector3();
+let lastMove = performance.now();
+let isMoving = true;
+
+function trackCameraMotion(now) {
+  const moved = camera.position.distanceToSquared(_lastPos) > 1e-7 ||
+                controls.target.distanceToSquared(_lastTarget) > 1e-7;
+  _lastPos.copy(camera.position);
+  _lastTarget.copy(controls.target);
+  if (moved) lastMove = now;
+  const moving = now - lastMove < SETTLE_MS;
+  if (moving !== isMoving) {
+    isMoving = moving;
+    hsLayer.classList.toggle('is-moving', moving);
+    if (moving) closeHotspots();
+  }
+}
+
+const _p = new THREE.Vector3(), _d = new THREE.Vector3();
+function updateHotspots() {
+  if (!hsItems.length) return;
+  const w = host.clientWidth, h = host.clientHeight;
+  hsItems.forEach(({ el, anchor, normal }) => {
+    anchor.getWorldPosition(_p);
+    _d.copy(camera.position).sub(_p).normalize();
+    /* smooth fade: full strength facing the camera, dim on the far side */
+    const facing = THREE.MathUtils.smoothstep(_d.dot(normal), -0.2, 0.35);
+    _p.project(camera);
+    const visible = _p.z < 1 && _p.z > -1;
+    el.classList.toggle('is-hidden', !visible);
+    el.classList.toggle('is-dim', facing < 0.6);
+    if (!visible) return;
+    const x = (_p.x * .5 + .5) * w, y = (-_p.y * .5 + .5) * h;
+    el.style.opacity = (0.3 + 0.7 * facing).toFixed(2);
+    el.style.transform = `translate(${x}px, ${y}px)`;
+    el.classList.toggle('flip-x', x > w - 200);
+    el.classList.toggle('flip-y', y > h - 90);
+  });
+}
+
+/* ---- intro: amber side-marker lights blink a few times after load ---- */
+const glows = [];
+let glowStart = 0;
+function makeGlowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,190,70,1)');
+  grad.addColorStop(.25, 'rgba(255,150,20,.7)');
+  grad.addColorStop(1, 'rgba(255,120,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+function buildGlows() {
+  const tex = makeGlowTexture();
+  const size = carBox.getSize(new THREE.Vector3());
+  const mid = carBox.getCenter(new THREE.Vector3());
+  const k = car.getWorldScale(new THREE.Vector3()).x || 1;
+  /* [across, height, along] near the four corners of the car */
+  [[.9, .3, .93], [-.9, .3, .93], [.9, .3, -.93], [-.9, .3, -.93]].forEach(([u, v, w]) => {
+    const mat = new THREE.SpriteMaterial({
+      map: tex, color: 0xffffff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.setScalar(0.55 / k);
+    sp.position.copy(car.worldToLocal(new THREE.Vector3(
+      mid.x + u * size.x / 2, carBox.min.y + v * size.y, mid.z + w * FRONT * size.z / 2)));
+    car.add(sp);
+    glows.push(mat);
+  });
+  glowStart = performance.now() + 500;
+}
+function updateGlows(now) {
+  if (!glows.length) return;
+  const e = (now - glowStart) / 1000;
+  const o = e > 0 && e < 2.7 ? Math.pow(Math.max(0, Math.sin(e * Math.PI / .45)), .5) : 0;
+  glows.forEach(m => { m.opacity = o; });
+}
+
+/* helper for placing hotspots: double-click the car, read the console */
+const ray = new THREE.Raycaster();
+renderer.domElement.addEventListener('dblclick', e => {
+  if (!car || !carBox) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(
+    ((e.clientX - r.left) / r.width) * 2 - 1,
+    -((e.clientY - r.top) / r.height) * 2 + 1
+  ), camera);
+  const hit = ray.intersectObject(car, true)[0];
+  if (!hit) return;
+  const size = carBox.getSize(new THREE.Vector3());
+  const mid = carBox.getCenter(new THREE.Vector3());
+  const u = (hit.point.x - mid.x) / (size.x / 2);
+  const v = (hit.point.y - carBox.min.y) / size.y;
+  const w = ((hit.point.z - mid.z) / (size.z / 2)) * FRONT;
+  console.log(`at: [${u.toFixed(2)}, ${v.toFixed(2)}, ${w.toFixed(2)}]`);
+});
+
+/* load model */
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+
+loader.load(MODEL_URL, gltf => {
+  car = gltf.scene;
+  const byName = n => car.getObjectByName(n);
+
+  NAMES.body.forEach(n => { const m = byName(n); if (m) m.material = bodyMat; });
+  NAMES.rims.forEach(n => { const m = byName(n); if (m) m.material = rimMat; });
+  NAMES.glass.forEach(n => { const m = byName(n); if (m) m.material = glassMat; });
+  NAMES.wheels.forEach(n => { const w = byName(n); if (w) wheels.push(w); });
+
+  scene.add(car);
+  buildHotspots();
+  buildGlows();
+  document.body.classList.add('has-3d');
+  loading.style.opacity = 0;
+  resize();
+  fitCamera();
+  apply(window.__cfg);
+}, undefined, err => {
+  console.warn('3D model failed to load, showing photo instead.', err);
+  loading.textContent = '';
+});
+
+/* frame the whole car in the starting side view, whatever the screen shape */
+function fitCamera() {
+  const size = carBox.getSize(new THREE.Vector3());
+  const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dist = Math.max(6, (size.z * 0.62) / (half * camera.aspect), (size.y * 1.6) / half);
+  camera.position.set(dist, dist * 0.19, dist * 0.05);
+  controls.maxDistance = Math.max(11, dist * 1.4);
+  controls.update();
+}
+
+/* sizing + loop */
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(host);
+
+const clock = new THREE.Clock();
+const _lim = new THREE.Box3(), _ray = new THREE.Ray(), _dir = new THREE.Vector3(), _hit = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  const now = performance.now();
+  wheels.forEach(w => { w.rotation.x = t * 1.2; });
+  controls.update();
+
+  /* camera collision: never let the camera sink into the car, and stay above the floor */
+  if (carBox) {
+    _lim.copy(carBox).expandByScalar(0.35);
+    if (_lim.containsPoint(camera.position)) {
+      _dir.copy(camera.position).sub(controls.target).normalize();
+      _ray.set(controls.target, _dir);
+      if (_ray.intersectBox(_lim, _hit)) camera.position.copy(_hit);
+    }
+  }
+  if (camera.position.y < 0.1) camera.position.y = 0.1;
+
+  trackCameraMotion(now);
+  updateHotspots();
+  updateGlows(now);
+  renderer.render(scene, camera);
+});
+
+/* respect reduced motion */
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  wheels.length = 0;
+  glows.length = 0;
+}
+</script>
+</body>
+</html>
